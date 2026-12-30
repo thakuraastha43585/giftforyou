@@ -448,7 +448,8 @@ function drawQR(link) {
   return c.toDataURL('image/png');
 }
 async function applyCode(code) {
-  const r = await db('apply_coupon', { p_id: greetingId, p_code: code });
+  const fn = code.trim().toUpperCase().startsWith('MEH') ? 'apply_mehh' : 'apply_coupon';
+  const r = await db(fn, { p_id: greetingId, p_code: code });
   price = r.price; showPrice();
   return r;
 }
