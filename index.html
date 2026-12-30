@@ -35,21 +35,16 @@ input[type=file]{font-size:.85rem}
 @keyframes pop{from{transform:scale(0);opacity:0}}
 .later{animation:fade 1s 2.8s both}
 /* memories */
-.polaroid{background:#f7f0e3;color:#3a2b52;padding:12px 12px 8px;border-radius:6px;width:min(280px,80vw);margin-bottom:26px;cursor:pointer;box-shadow:0 14px 34px #0009;transform:rotate(-3deg);transition:transform .25s}
-.polaroid:nth-child(even){transform:rotate(3deg)}
-.polaroid:hover{transform:scale(1.03)}
-.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.polaroid span{display:block;font:700 1.3rem Caveat,cursive;padding-top:6px}
-.modal{display:none;position:fixed;inset:0;z-index:5;background:#0b0618e6;align-items:center;justify-content:center;padding:24px}
-.modal.on{display:flex;animation:fade .4s}
-.modal>div{max-width:380px;width:100%;max-height:90vh;overflow:auto;background:#f7f0e3;color:#3a2b52;border-radius:12px;padding:18px;text-align:center}
-.modal img{width:100%;max-height:45vh;object-fit:contain;border-radius:6px}
-.modal p{font:500 1.5rem/1.35 Caveat,cursive;margin:14px 0;white-space:pre-wrap}
+.swipe{display:flex;gap:14px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 9% 16px;scrollbar-width:none;cursor:grab}
+.swipe::-webkit-scrollbar{display:none}
+.polaroid{flex:0 0 100%;scroll-snap-align:center;background:#f7f0e3;padding:12px 12px 36px;border-radius:6px;box-shadow:0 10px 24px #0009}
+.polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;pointer-events:none}
+.dots{display:flex;gap:8px;margin:4px 0 24px}.dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}.dots i.on{background:#ffd98a}
 /* letter */
 .env{position:relative;width:100%;max-width:360px;height:230px;margin-top:40px;background:#3b2466;border:1px solid #ffffff30;border-radius:10px;perspective:900px}
 .env svg{position:absolute;inset:0;width:100%;height:100%}
-.flap{position:absolute;left:0;top:0;width:100%;height:58%;background:#4a2f7d;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
-.env.open .flap{transform:rotateX(180deg)}
+.flap{position:absolute;left:0;top:0;width:100%;height:58%;background:#4a2f7d;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s,opacity .4s .4s}
+.env.open .flap{transform:rotateX(180deg);opacity:0}
 .seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:74px;height:74px;padding:0;border-radius:50%;font-size:2rem;border:3px solid #ffd98a;z-index:2;animation:beat 1.4s infinite}
 @keyframes beat{50%{scale:1.1}}
 .env.open .seal{display:none}
@@ -72,7 +67,7 @@ input[type=file]{font-size:.85rem}
 
 <section class="screen" id="form">
   <h1>Make a New Year surprise</h1>
-  <p class="sub">3 photos, 2 names, 1 message ✨</p>
+  <p class="sub">2 or 3 photos, 2 names, 1 big message ✨</p>
   <form id="f">
     <div class="card">
       <label for="from">Your name</label><input id="from" required maxlength="40">
@@ -80,14 +75,13 @@ input[type=file]{font-size:.85rem}
     </div>
     <div id="photos"></div>
     <div class="card">
-      <label for="letter">Your letter </label>
-      <textarea id="letter" rows="7" maxlength="1500" required></textarea>
+      <label for="letter">Your message</label>
+      <textarea id="letter" rows="10" maxlength="1500" required></textarea>
       <p style="margin-top:10px"><button type="button" class="ghost" id="ai">✨ Write it for me</button></p>
       <p class="sub" id="aiNote" style="margin:8px 0 0"></p>
     </div>
     <p class="err" id="formErr" role="alert"></p>
     <button id="go">Create the surprise 🎆</button>
-    <p><button type="button" class="ghost" id="anyway" style="display:none;margin-top:12px">Preview without saving</button></p>
   </form>
 </section>
 
@@ -125,7 +119,9 @@ input[type=file]{font-size:.85rem}
 <section class="screen" id="memories">
   <h1>Cute Memories</h1>
   <p class="sub">A few moments I never want to forget ♡</p>
-  <div id="cards"></div>
+  <div class="swipe" id="cards"></div>
+  <div class="dots" id="dots"></div>
+  <p class="sub" style="margin-top:-12px">Swipe ⟷</p>
   <button data-go="letterScreen">A letter for you →</button>
 </section>
 
@@ -144,11 +140,11 @@ input[type=file]{font-size:.85rem}
 <section class="screen" id="heart">
   <div id="heartText"><h2>Happy New Year, <span class="toName"></span></h2><p class="sub">With love, <span id="fromName"></span></p></div>
   <div class="card" id="pay">
-    <h2>Send this to <span class="toName"></span></h2>
+    <h2>Buy your link for <span class="toName"></span></h2>
     <div class="price" id="price">₹99</div>
     <div class="row"><input id="code" placeholder="Discount code" maxlength="30"><button type="button" class="ghost" id="apply">Apply</button></div>
     <p class="err" id="payErr" role="alert"></p>
-    <button id="payBtn">Pay ₹99</button>
+    <button id="payBtn">Buy now ₹99</button>
   </div>
   <div class="card" id="shared">
     <h2>Your link 🎉</h2>
@@ -157,8 +153,6 @@ input[type=file]{font-size:.85rem}
   </div>
   <p style="margin-top:20px"><button class="ghost" id="replay">Watch again ↻</button></p>
 </section>
-
-<div class="modal" id="modal"><div><img id="mImg" alt=""><p id="mText"></p><button id="mClose">Close</button></div></div>
 
 <script>
 /* ===== SETTINGS ===== */
@@ -172,12 +166,6 @@ const RAZORPAY_KEY_ID = 'rzp_live_SvD983baZpuP2A';
 const $ = id => document.getElementById(id);
 const S = window.SUPABASE;
 let data = null, greetingId = null, isRecipient = false, paidLink = '', timer;
-const DEFAULT_CAPTIONS = [
-  'This one always makes me smile. ♡',
-  'I would relive this moment any day.',
-  'Here is to making many more like this in 2027.'
-];
-
 const store = {
   get() { try { return JSON.parse(localStorage.getItem('ny2027')) || {}; } catch { return {}; } },
   set(v) { try { localStorage.setItem('ny2027', JSON.stringify({ ...this.get(), ...v })); } catch {} }
@@ -315,20 +303,30 @@ function journey() {
 function fill() {
   document.querySelectorAll('.toName').forEach(e => e.textContent = data.to);
   $('fromName').textContent = data.from;
-  $('cards').replaceChildren(...data.memories.map((m, i) => {
-    const b = document.createElement('div'), img = new Image(), cap = document.createElement('span');
-    b.className = 'polaroid'; b.tabIndex = 0; img.src = m.photo; img.alt = 'Memory ' + (i + 1);
-    cap.textContent = 'Tap me ♡';
-    b.append(img, cap);
-    b.onclick = () => { $('mImg').src = m.photo; $('mText').textContent = m.text; $('modal').classList.add('on'); };
-    b.onkeydown = e => { if (e.key === 'Enter') b.click(); };
-    return b;
+  $('cards').replaceChildren(...data.photos.map((src, i) => {
+    const d = document.createElement('div'), img = new Image();
+    d.className = 'polaroid'; img.src = src; img.alt = 'Memory ' + (i + 1);
+    d.append(img); return d;
   }));
+  $('cards').scrollLeft = 0;
+  $('dots').replaceChildren(...data.photos.map((_, i) => { const e = document.createElement('i'); if (!i) e.className = 'on'; return e; }));
   $('paper').textContent = `Dear ${data.to},\n\n${data.letter}\n\n— ${data.from}`;
   resetLetter();
 }
 function resetLetter() { $('env').classList.remove('open'); $('paper').style.display = 'none'; $('afterLetter').style.display = 'none'; }
-$('mClose').onclick = () => $('modal').classList.remove('on');
+$('cards').onscroll = () => {
+  const c = $('cards'), max = c.scrollWidth - c.clientWidth, dots = [...$('dots').children];
+  const n = max ? Math.round(c.scrollLeft / max * (dots.length - 1)) : 0;
+  dots.forEach((d, i) => d.classList.toggle('on', i === n));
+};
+// mouse drag, so it also swipes on a computer
+let dragX = null;
+$('cards').onpointerdown = e => { if (e.pointerType === 'mouse') dragX = e.clientX; };
+addEventListener('pointerup', e => {
+  if (dragX === null) return;
+  const dx = e.clientX - dragX; dragX = null;
+  if (Math.abs(dx) > 40) $('cards').scrollBy({ left: -Math.sign(dx) * $('cards').clientWidth * .84, behavior: 'smooth' });
+});
 $('seal').onclick = () => {
   $('env').classList.add('open');
   setTimeout(() => { $('paper').style.display = 'block'; $('afterLetter').style.display = 'inline-block'; }, 800);
@@ -340,7 +338,9 @@ function heart() {
   fx.sparkleHeart(() => {
     if (isRecipient) return;
     showPrice();
-    $(paidLink ? 'shared' : 'pay').style.display = 'block';
+    const card = $(paidLink ? 'shared' : 'pay');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'end' });
   });
 }
 $('replay').onclick = () => { resetLetter(); playSong(); show('journey'); };
@@ -350,7 +350,7 @@ let price = 9900;
 const linkFor = id => `${location.href.split(/[?#]/)[0]}?g=${id}`;
 function showPrice() {
   $('price').innerHTML = price < 9900 ? `<s>₹99</s>₹${rupees(price)}` : '₹99';
-  $('payBtn').textContent = price ? 'Pay ₹' + rupees(price) : 'Get my link free';
+  $('payBtn').textContent = price ? 'Buy now ₹' + rupees(price) : 'Get my link free';
 }
 function unlock() {
   paidLink = linkFor(greetingId);
@@ -367,8 +367,8 @@ async function applyCode(code) {
 }
 $('apply').onclick = async () => {
   $('payErr').textContent = '';
-  if (!greetingId) return void ($('payErr').textContent = 'This preview is not saved.');
   try {
+    await save();
     const r = await applyCode($('code').value);
     if (!r.valid) $('payErr').textContent = 'That code is not valid';
   } catch (e) { $('payErr').textContent = e.message; }
@@ -384,10 +384,10 @@ function loadCheckout() {
 }
 $('payBtn').onclick = async () => {
   $('payErr').textContent = '';
-  if (!greetingId) return void ($('payErr').textContent = 'This preview is not saved. Run the SQL in Supabase, then create it again.');
-  if (!price) return unlock();
   $('payBtn').disabled = true;
   try {
+    await save();
+    if (!price) { $('payBtn').disabled = false; return unlock(); }
     await loadCheckout();
     const rz = new Razorpay({
       key: RAZORPAY_KEY_ID, amount: price, currency: 'INR',
@@ -411,12 +411,22 @@ $('copy').onclick = async () => {
 
 /* ---------- form ---------- */
 const photos = [null, null, null];
+let saving = null;
+function save() {
+  if (greetingId) return Promise.resolve();
+  return saving ||= (async () => {
+    $('payErr').textContent = 'Saving your surprise…';
+    const id = uid(), list = photos.filter(Boolean);
+    await Promise.all(list.map((p, i) => upload(`${id}/${i + 1}.jpg`, p.blob)));
+    await db('create_greeting', { p_id: id, p_from: data.from, p_to: data.to, p_letter: data.letter, p_memories: list.map(() => '') });
+    greetingId = id; store.set({ greetingId: id, link: null });
+    $('payErr').textContent = '';
+  })().finally(() => saving = null);
+}
 for (let i = 0; i < 3; i++) {
   $('photos').insertAdjacentHTML('beforeend', `<div class="card">
-    <label for="p${i}">Photo ${i + 1}</label><input type="file" id="p${i}" accept="image/*" required>
-    <img class="thumb" id="t${i}" alt="">
-    <label for="m${i}">Special message for this memory</label>
-    <textarea id="m${i}" rows="2" maxlength="300" placeholder="Leave empty, or use Write it for me"></textarea></div>`);
+    <label for="p${i}">Photo ${i + 1}${i < 2 ? '' : ' (optional)'}</label><input type="file" id="p${i}" accept="image/*" ${i < 2 ? 'required' : ''}>
+    <img class="thumb" id="t${i}" alt=""></div>`);
   $('p' + i).onchange = async e => {
     photos[i] = null; $('t' + i).style.display = 'none'; $('formErr').textContent = '';
     if (!e.target.files[0]) return;
@@ -440,17 +450,15 @@ async function shrink(file) {
 let round = 0;
 function readyMade(from, to) {
   const letters = [
-    `As 2026 ends, I wanted to stop and say how glad I am to have you in my life. Thank you for the laughs, the patience and all the little moments that made this year lighter. I hope 2027 brings you good health, big wins and many quiet happy days. I am cheering for you, always. Happy New Year, ${to}!`,
-    `Another year is turning, and you are one of the best parts of mine. Thank you for listening, for showing up and for being you. In 2027 I wish you courage for everything you want to try and joy in everything you do. Let us make more memories together. Happy New Year, ${to}!`
+    `As 2026 comes to an end, I wanted to stop for a moment and tell you how glad I am to have you in my life.\n\nThank you for the laughs that came out of nowhere, for the patience on my difficult days, and for all the small moments that made this year feel lighter. You may not always notice what you do for me, but I do.\n\nI hope 2027 brings you good health, big wins and many quiet, happy days. I hope you get closer to everything you have been wishing for, and that you never doubt how much you matter.\n\nI am cheering for you, today and always. Happy New Year, ${to}!`,
+    `Another year is turning, and you are one of the best parts of mine.\n\nThank you for listening when I needed it, for showing up, and for simply being you. So many of my good memories from this year have you somewhere in them, and I would not change that for anything.\n\nIn 2027 I wish you courage for everything you want to try, rest when you are tired, and joy in the things you love. May the hard days be short and the good ones stay with you for a long time.\n\nHere is to many more memories together. Happy New Year, ${to}!`
   ];
-  return { letter: letters[round++ % 2], memories: DEFAULT_CAPTIONS };
+  return letters[round++ % 2];
 }
 $('ai').onclick = async () => {
   const from = $('from').value.trim(), to = $('to').value.trim();
   if (!from || !to) return void ($('aiNote').textContent = 'Enter both names first.');
-  const r = readyMade(from, to);
-  $('letter').value = r.letter;
-  r.memories.forEach((m, i) => $('m' + i).value = m);
+  $('letter').value = readyMade(from, to);
   $('aiNote').textContent = 'Ready-made message added. Edit anything you like.';
 };
 
@@ -464,34 +472,15 @@ async function upload(path, blob) {
 }
 const publicUrl = p => `${S.url}/storage/v1/object/public/${S.bucket}/${p}`;
 
-function collect() {
-  return { from: $('from').value.trim(), to: $('to').value.trim(), letter: $('letter').value.trim(),
-    memories: photos.map((p, i) => ({ photo: p.url, text: $('m' + i).value.trim() || DEFAULT_CAPTIONS[i] })) };
-}
 function start(d) { data = d; fill(); show('journey'); }
 
-$('f').onsubmit = async e => {
+$('f').onsubmit = e => {
   e.preventDefault();
-  if (photos.some(p => !p)) return void ($('formErr').textContent = 'Please add all 3 photos.');
-  // unlock audio while we are still inside the tap (needed on iPhone)
-  song.muted = true; song.play().then(() => { song.pause(); song.muted = false; }).catch(() => song.muted = false);
-  $('go').disabled = true; $('go').textContent = 'Saving your photos…'; $('formErr').textContent = '';
-  const d = collect(), id = uid();
-  try {
-    await Promise.all(photos.map((p, i) => upload(`${id}/${i + 1}.jpg`, p.blob)));
-    await db('create_greeting', { p_id: id, p_from: d.from, p_to: d.to, p_letter: d.letter, p_memories: d.memories.map(m => m.text) });
-    greetingId = id; paidLink = ''; price = 9900;
-    store.set({ greetingId: id, link: null });
-    playSong(); start(d);
-  } catch (err) {
-    $('formErr').textContent = 'Not saved: ' + err.message;
-    $('anyway').style.display = 'inline-block';
-  }
-  $('go').disabled = false; $('go').textContent = 'Create the surprise 🎆';
-};
-$('anyway').onclick = () => {
-  if (!$('f').reportValidity() || photos.some(p => !p)) return;
-  greetingId = null; paidLink = ''; playSong(); start(collect());
+  const list = photos.filter(Boolean);
+  if (list.length < 2) return void ($('formErr').textContent = 'Please add at least 2 photos.');
+  greetingId = null; paidLink = ''; price = 9900; $('code').value = ''; $('payErr').textContent = '';
+  playSong();
+  start({ from: $('from').value.trim(), to: $('to').value.trim(), letter: $('letter').value.trim(), photos: list.map(p => p.url) });
 };
 
 /* ---------- opening ---------- */
@@ -503,7 +492,7 @@ $('anyway').onclick = () => {
       const r = await db('get_greeting', { p_id: id });
       if (r && r.paid) {
         data = { from: r.from, to: r.to, letter: r.letter,
-          memories: r.memories.map((text, i) => ({ text, photo: publicUrl(`${id}/${i + 1}.jpg`) })) };
+          photos: r.memories.map((_, i) => publicUrl(`${id}/${i + 1}.jpg`)) };
         greetingId = id; fill(); unlock(); show('heart');
         const a = document.createElement('a');
         a.textContent = 'Make a new one'; a.href = '#'; a.style.color = '#ffd98a';
@@ -523,7 +512,7 @@ $('anyway').onclick = () => {
       return show('gate');
     }
     data = { from: r.from, to: r.to, letter: r.letter,
-      memories: r.memories.map((text, i) => ({ text, photo: publicUrl(`${g}/${i + 1}.jpg`) })) };
+      photos: r.memories.map((_, i) => publicUrl(`${g}/${i + 1}.jpg`)) };
     isRecipient = true; fill(); show('gate');
     $('begin').onclick = () => { playSong(); show('journey'); };
   } catch {
