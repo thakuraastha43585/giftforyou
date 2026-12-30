@@ -447,19 +447,13 @@ function drawQR(link) {
   x.fillText(`Scan me • With love, ${data.from}`, W / 2, 1018, 700);
   return c.toDataURL('image/png');
 }
-async function applyCode(code) {
-  const fn = code.trim().toUpperCase().startsWith('MEH') ? 'apply_mehh' : 'apply_coupon';
-  const r = await db(fn, { p_id: greetingId, p_code: code });
-  price = r.price; showPrice();
-  return r;
-}
-$('apply').onclick = async () => {
-  $('payErr').textContent = '';
-  try {
-    await save();
-    const r = await applyCode($('code').value);
-    if (!r.valid) $('payErr').textContent = 'That code is not valid';
-  } catch (e) { $('payErr').textContent = e.message; }
+// discount codes: final price in paise (9900 = ₹99)
+const COUPONS = { MEHH10: 8900, MEHH20: 7900, MEHH30: 6900, MEHH100: 0, MEHH199: 0, MEHH1: 100, MEH1: 100 };
+$('apply').onclick = () => {
+  const code = $('code').value.trim().toUpperCase(), valid = Object.hasOwn(COUPONS, code);
+  price = valid ? COUPONS[code] : 9900;
+  showPrice();
+  $('payErr').textContent = valid ? '' : 'That code is not valid';
 };
 function loadCheckout() {
   return new Promise((ok, no) => {
@@ -475,7 +469,10 @@ $('payBtn').onclick = async () => {
   $('payBtn').disabled = true;
   try {
     await save();
-    if (!price) { $('payBtn').disabled = false; return unlock(); }
+    if (!price) {
+      if (!await db('confirm_payment', { p_id: greetingId, p_payment_id: 'FREE-COUPON' })) throw new Error('Could not unlock');
+      $('payBtn').disabled = false; return unlock();
+    }
     await loadCheckout();
     const rz = new Razorpay({
       key: RAZORPAY_KEY_ID, amount: price, currency: 'INR',
