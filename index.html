@@ -57,6 +57,8 @@ input[type=file]{font-size:.85rem}
 .price{font-size:2.6rem;font-weight:700;color:#ffd98a}.price s{font-size:1.2rem;color:#8f81b0;margin-right:8px}
 .row{display:flex;gap:8px;margin:12px 0}.row button{padding:10px 16px}
 .row input{text-transform:uppercase}
+#qrBox{display:none;margin:4px 0 16px}
+#qrImg{display:block;width:100%;max-width:320px;margin:0 auto 12px;border-radius:22px;box-shadow:0 10px 30px #1e6bff55}
 #mute{position:fixed;right:14px;bottom:14px;z-index:6;width:46px;height:46px;padding:0;display:none}
 </style>
 </head>
@@ -150,6 +152,11 @@ input[type=file]{font-size:.85rem}
     <h2>Your link 🎉</h2>
     <input id="link" readonly style="margin:12px 0">
     <button id="copy">Copy link</button> <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+    <div id="qrBox">
+      <p class="sub" style="margin:18px 0 10px">Scan to open your surprise 💙</p>
+      <img id="qrImg" alt="QR code for your surprise link">
+      <a class="btn" id="qrSave" download="happy-new-year-2027-qr.png">Download QR</a>
+    </div>
   </div>
   <p style="margin-top:20px"><button class="ghost" id="replay">Watch again ↻</button></p>
 </section>
@@ -340,7 +347,7 @@ function heart() {
     showPrice();
     const card = $(paidLink ? 'shared' : 'pay');
     card.style.display = 'block';
-    card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    card.scrollIntoView({ behavior: 'smooth', block: paidLink ? 'start' : 'end' });
   });
 }
 $('replay').onclick = () => { resetLetter(); playSong(); show('journey'); };
@@ -359,6 +366,86 @@ function unlock() {
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('A New Year surprise for you 🎆 ' + paidLink);
   $('pay').style.display = 'none';
   $('shared').style.display = 'block';
+  makeQR(paidLink);
+}
+/* ---------- blue New Year QR ---------- */
+function loadQR() {
+  return new Promise((ok, no) => {
+    if (window.qrcode) return ok();
+    const el = document.createElement('script');
+    el.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    el.onload = ok; el.onerror = () => { el.remove(); no(new Error('QR could not load. Your link above still works.')); };
+    document.head.append(el);
+  });
+}
+async function makeQR(link) {
+  $('qrBox').style.display = 'none';
+  try {
+    await loadQR();
+    await Promise.all([document.fonts.load('700 90px Caveat'), document.fonts.load('700 30px Quicksand')]).catch(() => {});
+    if (link !== paidLink) return;
+    const url = drawQR(link);
+    $('qrImg').src = url; $('qrSave').href = url;
+    $('qrBox').style.display = 'block';
+  } catch (e) { $('payErr').textContent = e.message; $('shared').append($('payErr')); }
+}
+function drawQR(link) {
+  const q = qrcode(0, 'H'); q.addData(link); q.make();
+  const W = 800, H = 1040, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = W; c.height = H;
+  const box = (l, t, w, h, r, fill) => {
+    x.fillStyle = fill; x.beginPath();
+    x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r);
+    x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.fill();
+  };
+  const dot = (cx, cy, r, fill) => { x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+  const heart = (cx, cy, s, fill) => {
+    x.fillStyle = fill; x.beginPath(); x.moveTo(cx, cy + s * .9);
+    x.bezierCurveTo(cx - s * 1.6, cy - s * .1, cx - s * .8, cy - s * 1.3, cx, cy - s * .4);
+    x.bezierCurveTo(cx + s * .8, cy - s * 1.3, cx + s * 1.6, cy - s * .1, cx, cy + s * .9); x.fill();
+  };
+
+  // night-blue card with fireworks and twinkles
+  const bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a2472'); bg.addColorStop(1, '#1e6bd6');
+  box(0, 0, W, H, 48, bg);
+  for (let i = 0; i < 70; i++) dot(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.5, 'rgba(255,255,255,.6)');
+  for (const [fx0, fy0, r, col] of [[85, 95, 55, '#8fd3ff'], [718, 80, 48, '#ffd98a'], [735, 210, 28, '#ff8fb1'], [62, 215, 26, '#fff']]) {
+    x.strokeStyle = col; x.lineWidth = 4; x.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * 6.283;
+      x.beginPath(); x.moveTo(fx0 + Math.cos(a) * r * .45, fy0 + Math.sin(a) * r * .45);
+      x.lineTo(fx0 + Math.cos(a) * r, fy0 + Math.sin(a) * r); x.stroke();
+      dot(fx0 + Math.cos(a) * r * 1.2, fy0 + Math.sin(a) * r * 1.2, 3, col);
+    }
+  }
+  x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = '700 96px Caveat, cursive'; x.fillText('Happy New Year', W / 2, 135, 500);
+  x.fillStyle = '#ffd98a'; x.font = '700 88px Caveat, cursive'; x.fillText('✨ 2027 ✨', W / 2, 228);
+
+  // white panel and blue dotted QR
+  const P = 660, L = (W - P) / 2, T = 265;
+  box(L, T, P, P, 44, '#fff');
+  const n = q.getModuleCount(), m = P / (n + 8), ox = L + 4 * m, oy = T + 4 * m;
+  const eye = (r, col) => (r < 7 && col < 7) || (r < 7 && col >= n - 7) || (r >= n - 7 && col < 7);
+  const hole = n * .09, mid = (n - 1) / 2;
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+    if (!q.isDark(r, col) || eye(r, col) || (Math.abs(r - mid) <= hole && Math.abs(col - mid) <= hole)) continue;
+    dot(ox + (col + .5) * m, oy + (r + .5) * m, m * .52, '#0a3d99');
+  }
+  for (const [r, col] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+    const l = ox + col * m, t = oy + r * m;
+    box(l, t, 7 * m, 7 * m, 2.2 * m, '#0a2f86');
+    box(l + m, t + m, 5 * m, 5 * m, 1.5 * m, '#fff');
+    box(l + 2 * m, t + 2 * m, 3 * m, 3 * m, m, '#1e6bd6');
+  }
+  heart(W / 2, T + P / 2, hole * m * .8, '#2f8bff');
+
+  x.fillStyle = '#fff'; x.font = '700 58px Caveat, cursive';
+  x.fillText(`For ${data.to} 💙`, W / 2, 978, 700);
+  x.font = '500 28px Quicksand, sans-serif';
+  x.fillText(`Scan me • With love, ${data.from}`, W / 2, 1018, 700);
+  return c.toDataURL('image/png');
 }
 async function applyCode(code) {
   const r = await db('apply_coupon', { p_id: greetingId, p_code: code });
