@@ -313,6 +313,7 @@ function fill() {
   $('cards').replaceChildren(...data.photos.map((src, i) => {
     const d = document.createElement('div'), img = new Image();
     d.className = 'polaroid'; img.src = src; img.alt = 'Memory ' + (i + 1);
+    img.onerror = () => d.remove();
     d.append(img); return d;
   }));
   $('cards').scrollLeft = 0;
@@ -569,40 +570,53 @@ $('f').onsubmit = e => {
 };
 
 /* ---------- opening ---------- */
+async function getGreeting(id) {
+  let r = await db('get_greeting', { p_id: id });
+  if (Array.isArray(r)) r = r[0]; // table-returning SQL functions send an array
+  return r;
+}
+const toData = (r, id) => ({
+  from: r.from ?? r.from_name, to: r.to ?? r.to_name, letter: r.letter,
+  photos: Array.from({ length: r.memories?.length || 3 }, (_, i) => publicUrl(`${id}/${i + 1}.jpg`))
+});
+
 (async () => {
   const g = new URLSearchParams(location.search).get('g');
   if (!g) {
     const id = store.get().greetingId;
     if (id) try {
-      const r = await db('get_greeting', { p_id: id });
+      const r = await getGreeting(id);
       if (r && r.paid) {
-        data = { from: r.from, to: r.to, letter: r.letter,
-          photos: r.memories.map((_, i) => publicUrl(`${id}/${i + 1}.jpg`)) };
+        data = toData(r, id);
         greetingId = id; fill(); unlock(); show('heart');
         const a = document.createElement('a');
         a.textContent = 'Make a new one'; a.href = '#'; a.style.color = '#ffd98a';
         a.onclick = e => { e.preventDefault(); try { localStorage.removeItem('ny2027'); } catch {} location.reload(); };
         return $('heart').append(a);
       }
-    } catch {}
+    } catch (e) { console.error(e); }
     return show('form');
   }
   try {
-    const r = await db('get_greeting', { p_id: g });
-    if (!r) throw 0;
+    // chat apps sometimes glue a dot, bracket or text onto the link
+    const id = (g.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i) || [])[0];
+    if (!id) throw new Error('Link is cut off or has a bad ID: ' + g);
+    const r = await getGreeting(id);
+    if (!r) throw new Error('No greeting found for this ID');
     if (!r.paid) {
       document.querySelector('#gate h1').textContent = 'Not unlocked yet';
       $('gateSub').textContent = 'The payment for it has not been completed yet.';
       $('begin').style.display = 'none';
       return show('gate');
     }
-    data = { from: r.from, to: r.to, letter: r.letter,
-      photos: r.memories.map((_, i) => publicUrl(`${g}/${i + 1}.jpg`)) };
+    data = toData(r, id);
     isRecipient = true; fill(); show('gate');
     $('begin').onclick = () => { playSong(); show('journey'); };
-  } catch {
+  } catch (e) {
+    console.error(e);
     document.querySelector('#gate h1').textContent = 'This link could not be opened';
-    $('gateSub').textContent = 'Please ask the sender for a new one.'; $('begin').style.display = 'none'; show('gate');
+    $('gateSub').textContent = e.message || 'Unknown error'; // shows the real reason
+    $('begin').style.display = 'none'; show('gate');
   }
 })();
 </script>
